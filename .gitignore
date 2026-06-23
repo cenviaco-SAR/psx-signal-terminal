@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.psx_cache/
+psx.db
+*.log
+.venv/
+dashboard.html

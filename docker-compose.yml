@@ -1,0 +1,17 @@
+services:
+  psx-terminal:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      PSX_SOURCE: live          # live | csv
+      PSX_STYLE: swing          # swing | momentum | position
+      PSX_EQUITY: "1000000"
+      PSX_CACHE_TTL: "1800"     # seconds to cache each symbol's EOD series
+      # PSX_LIMIT: "300"        # uncomment to cap universe for faster scans
+    volumes:
+      - psx_cache:/app/.psx_cache
+    restart: unless-stopped
+
+volumes:
+  psx_cache:

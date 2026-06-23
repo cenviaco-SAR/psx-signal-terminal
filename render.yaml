@@ -1,0 +1,45 @@
+# Render Blueprint — one-click deploy for the PSX Signal Terminal.
+# Render reads this file automatically. See DEPLOY.md for the click-by-click guide.
+#
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: psx-signal-terminal
+    runtime: python
+    plan: free                      # free tier; upgrade to "starter" for live full-universe scans
+    region: singapore               # closest Render region to Pakistan (lower latency to PSX)
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn psx_screener.web.server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true                # redeploy on every git push
+    envVars:
+      # ---- Data source -------------------------------------------------
+      # Start in "csv" (demo) so the site is instant and always renders.
+      # Flip to "live" in the Render dashboard once you've confirmed it works
+      # (live scans the real PSX universe and need more RAM/time — see DEPLOY.md).
+      - key: PSX_SOURCE
+        value: csv                  # csv | live | tradingview
+      - key: PSX_CSV_PATH
+        value: sample_data
+      # ---- Scan configuration -----------------------------------------
+      - key: PSX_STYLE
+        value: swing                # swing | momentum | position
+      - key: PSX_EQUITY
+        value: "1000000"
+      - key: PSX_CACHE_TTL
+        value: "1800"
+      - key: PSX_CACHE_DIR
+        value: /opt/render/project/src/.psx_cache
+      # PSX_LIMIT caps the universe so a free-tier scan finishes in time.
+      # Uncomment + set (e.g. 150) when you switch PSX_SOURCE=live on free plan.
+      - key: PSX_LIMIT
+        value: "150"
+      - key: PYTHON_VERSION
+        value: "3.12.4"
+    # Persistent cache for the live PSX EOD feed (avoids re-fetching 460 symbols).
+    disk:
+      name: psx-cache
+      mountPath: /opt/render/project/src/.psx_cache
+      sizeGB: 1
